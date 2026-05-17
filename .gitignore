@@ -13,6 +13,9 @@ build/
 venv/
 env/
 
+# Reports (kept separately outside repo)
+reports/
+
 # Data & databases (never commit)
 data/
 *.csv

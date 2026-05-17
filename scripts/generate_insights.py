@@ -15,7 +15,8 @@ import seaborn as sns
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-FIG_DIR = ROOT / "reports" / "figures"
+# Figures saved outside the repo (sibling folder for submissions)
+FIG_DIR = ROOT.parent / "fintech-week2-reports" / "figures"
 
 
 def plot_sentiment_by_bank(df: pd.DataFrame, out: Path) -> None:

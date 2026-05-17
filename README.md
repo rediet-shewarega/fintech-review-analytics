@@ -87,6 +87,18 @@ fintech-review-analytics/
 
 GitHub Actions runs `pytest` and `pip install -r requirements.txt` on push/PR to `main`.
 
+## Reports (separate folder)
+
+Interim/final reports and figures are **not** in this repo. They live at:
+
+`../fintech-week2-reports/` (sibling to this project)
+
+Regenerate figures after analysis:
+
+```bash
+python scripts/generate_insights.py
+```
+
 ## Ethics note
 
 Play Store reviews skew negative (users often post after failures). Scraping date windows and app versions can introduce sampling bias—document limitations in reports.

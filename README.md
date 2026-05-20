@@ -1,108 +1,171 @@
-# fintech-review-analytics
+# Fintech Review Analytics
 
-**10 Academy Week 2** — Customer Experience Analytics for Ethiopian fintech apps (CBE, Bank of Abyssinia, Dashen Bank). Scrapes Google Play reviews, analyzes sentiment & themes, stores data in PostgreSQL, and produces stakeholder insights.
+Customer Experience Analytics for Ethiopian fintech apps (CBE, BOA, Dashen) using Google Play reviews.
 
-## Banks & Play Store apps
+## Project Objective
 
-| Bank | Package ID |
-|------|------------|
-| Commercial Bank of Ethiopia | `com.combanketh.mobilebanking` |
-| Bank of Abyssinia (BoA Mobile) | `com.boa.boaMobileBanking` |
-| Dashen Bank | `com.dashen.dashensuperapp` |
+Build an end-to-end analytics pipeline that:
+- Scrapes and cleans Google Play reviews.
+- Classifies sentiment and identifies recurring themes.
+- Stores processed records in PostgreSQL.
+- Produces actionable product insights and visualizations.
 
-## Setup
+## Repository Structure
 
-```bash
-git clone https://github.com/rediet-shewarega/fintech-review-analytics.git
-cd fintech-review-analytics
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m nltk.downloader vader_lexicon
-```
-
-## Pipeline
-
-```bash
-# 1. Scrape (≥400 reviews per bank)
-python scripts/scrape_reviews.py --min-per-bank 400
-
-# 2. Clean
-python scripts/preprocess_reviews.py
-
-# 3. Sentiment + themes (VADER default)
-python scripts/analyze_sentiment.py
-
-# Optional: DistilBERT (requires transformers + torch)
-pip install transformers torch
-python scripts/analyze_sentiment.py --use-transformer
-
-# 4. PostgreSQL (create DB first: createdb bank_reviews)
-python scripts/load_postgres.py
-
-# 5. Visualizations
-python scripts/generate_insights.py
-```
-
-## Scraping methodology
-
-- **Library:** [google-play-scraper](https://github.com/JoMingyu/google-play-scraper)
-- **Sort:** Newest first, paginated with continuation tokens
-- **Locale:** `lang=en`, `country=us` (broader pool; document if switching to `et`)
-- **Fields:** review text, star rating, date, bank name, source
-- **Raw output:** `data/raw/play_reviews_raw.csv` (gitignored)
-- **Clean output:** `data/processed/reviews_clean.csv` (gitignored)
-
-### Preprocessing
-
-- Drop duplicates (Play Store `reviewId`)
-- Drop rows missing text or rating
-- Normalize dates to `YYYY-MM-DD`
-- Output columns: `review`, `rating`, `date`, `bank`, `source`
-
-## PostgreSQL
-
-```bash
-createdb bank_reviews
-export PGHOST=localhost PGUSER=postgres PGPASSWORD=your_password PGDATABASE=bank_reviews
-psql -d bank_reviews -f schema.sql
-python scripts/load_postgres.py
-```
-
-## Project structure
-
-```
+```text
 fintech-review-analytics/
 ├── .github/workflows/unittests.yml
-├── data/raw/          # gitignored
-├── data/processed/    # gitignored
-├── notebooks/
-├── scripts/
+├── .vscode/settings.json
+├── requirements.txt
 ├── schema.sql
-├── src/config.py
-└── tests/
+├── scripts/
+├── src/
+├── tests/
+└── notebooks/
 ```
 
-## CI
+## Task 1: Data Collection and Preprocessing
 
-GitHub Actions runs `pytest` and `pip install -r requirements.txt` on push/PR to `main`.
+### Methodology
+- Data source: Google Play Store via `google-play-scraper`.
+- Apps targeted:
+  - Commercial Bank of Ethiopia Mobile
+  - Bank of Abyssinia Mobile
+  - Dashen Super App
+- Fields collected:
+  - `review` (review text)
+  - `rating` (1 to 5)
+  - `date` (`YYYY-MM-DD`)
+  - `bank`
+  - `source` (`Google Play`)
 
-## Reports (separate folder)
+### Cleaning logic
+- Drop rows with missing review text or rating.
+- Remove empty review strings.
+- Remove duplicate review text within each bank.
+- Normalize review dates to `YYYY-MM-DD`.
 
-Interim/final reports and figures are **not** in this repo. They live at:
-
-`../fintech-week2-reports/` (sibling to this project)
-
-Regenerate figures after analysis:
+### Run Task 1
 
 ```bash
-python scripts/generate_insights.py
+python scripts/task1_scrape_preprocess.py --target-per-bank 400
 ```
 
-## Ethics note
+Output files (ignored from Git):
+- `data/raw/reviews_clean.csv`
+- `data/raw/scrape_log.csv`
 
-Play Store reviews skew negative (users often post after failures). Scraping date windows and app versions can introduce sampling bias—document limitations in reports.
+If you collect fewer than 400 per bank, document the limitation in your report (availability/rate-limit/date-window).
 
-## Team
+## Task 2: Sentiment and Thematic Analysis
 
-10 Academy — Slack `#all-week2`
+### Sentiment approach
+- Model: `distilbert-base-uncased-finetuned-sst-2-english`.
+- Raw labels from model are POSITIVE/NEGATIVE.
+- Business-facing neutral class is derived with confidence threshold (`score < 0.60` => `NEUTRAL`).
+
+### Theme extraction approach
+- TF-IDF is used to extract keywords and n-grams.
+- Rule-based mapping groups reviews into business themes:
+  - Account Access Issues
+  - Transaction Performance
+  - Reliability & Bugs
+  - Feature Requests
+  - Customer Support & OTP
+  - General Feedback (fallback)
+
+### Run Task 2
+
+```bash
+python scripts/task2_sentiment_theme.py
+```
+
+Output files:
+- `data/raw/reviews_scored.csv`
+- `data/raw/complaint_clusters.csv`
+
+## Task 3: PostgreSQL Storage
+
+### Database
+- Database name: `bank_reviews`
+- Tables:
+  - `banks`
+  - `reviews`
+
+Schema is committed in `schema.sql`.
+
+### Environment variables
+
+```bash
+export PGHOST=localhost
+export PGPORT=5432
+export PGUSER=postgres
+export PGPASSWORD=postgres
+export PGDATABASE=bank_reviews
+```
+
+### Run Task 3
+
+```bash
+python scripts/task3_load_postgres.py
+```
+
+Verification output:
+- `data/raw/db_verification.txt`
+
+## Task 4: Insights and Visualizations
+
+### Produced plots
+- Sentiment distribution by bank.
+- Rating distribution by bank.
+- Theme frequency by bank.
+- Sentiment trend over time.
+
+### Run Task 4
+
+```bash
+python scripts/task4_visualize_insights.py
+```
+
+Output artifacts:
+- `data/raw/plots/*.png`
+- `data/raw/bank_recommendations.md`
+
+## Quickstart
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python scripts/run_pipeline.py
+```
+
+## Tests
+
+```bash
+pytest -q
+```
+
+## CI/CD
+
+GitHub Actions workflow in `.github/workflows/unittests.yml` installs dependencies and runs tests on pushes to `main` and on pull requests.
+
+## Git Workflow (recommended)
+
+Use one branch per task:
+- `task-1`
+- `task-2`
+- `task-3`
+- `task-4`
+
+Use Conventional Commits, for example:
+- `feat(scraping): add google play extraction for three banks`
+- `feat(nlp): add distilbert sentiment pipeline`
+- `feat(db): add postgres schema and loader script`
+- `feat(viz): add sentiment and theme charts`
+
+## Known Limitations
+
+- Google Play review availability may vary by app and region.
+- Transformer inference can be slower on CPU-only machines.
+- Theme tagging currently combines keyword extraction with rule-based assignment; iterative tuning is expected.

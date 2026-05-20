@@ -1,46 +1,23 @@
-# Python
 __pycache__/
 *.py[cod]
-*$py.class
+*.so
 .Python
-*.egg-info/
-.eggs/
-dist/
-build/
-
-# Virtual environments
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.DS_Store
+.env
 .venv/
 venv/
 env/
 
-# Reports (kept separately outside repo)
-reports/
-
-# Data & databases (never commit)
+# Local data artifacts
 data/
 *.csv
 *.db
 *.sqlite
-*.sqlite3
 
-# Jupyter
+# Notebook checkpoints
 .ipynb_checkpoints/
-
-# IDE / OS
-.vscode/*
-!.vscode/settings.json
-.idea/
-.DS_Store
-
-# Models cache
-.cache/
-models/
-
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Secrets
-.env
-*.env

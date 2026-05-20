@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.so
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.DS_Store
+.env
+.venv/
+venv/
+env/
+
+# Local data artifacts
+data/
+*.csv
+*.db
+*.sqlite
+
+# Notebook checkpoints
+.ipynb_checkpoints/
